@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "library-app.fullname" . }}-borrow
+  labels:
+    {{- include "library-app.labels" . | nindent 4 }}
+    app.kubernetes.io/component: borrow
+spec:
+  replicas: {{ .Values.borrow.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "library-app.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: borrow
+  template:
+    metadata:
+      labels:
+        {{- include "library-app.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: borrow
+    spec:
+      containers:
+        - name: borrow
+          image: "{{ .Values.borrow.image.repository }}:{{ .Values.borrow.image.tag }}"
+          imagePullPolicy: {{ .Values.borrow.image.pullPolicy }}
+          env:
+            - name: DB_HOST
+              value: "db"
+            - name: DB_USER
+              value: {{ .Values.borrow.env.DB_USER | quote }}
+            - name: DB_PASSWORD
+              value: {{ .Values.borrow.env.DB_PASSWORD | quote }}
+            - name: DB_NAME
+              value: {{ .Values.borrow.env.DB_NAME | quote }}
+          ports:
+            - containerPort: 5003
+              name: http
+          resources:
+            {{- toYaml .Values.borrow.resources | nindent 12 }}

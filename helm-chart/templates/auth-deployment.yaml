@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "library-app.fullname" . }}-auth
+  labels:
+    {{- include "library-app.labels" . | nindent 4 }}
+    app.kubernetes.io/component: auth
+spec:
+  replicas: {{ .Values.auth.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "library-app.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: auth
+  template:
+    metadata:
+      labels:
+        {{- include "library-app.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: auth
+    spec:
+      containers:
+        - name: auth
+          image: "{{ .Values.auth.image.repository }}:{{ .Values.auth.image.tag }}"
+          imagePullPolicy: {{ .Values.auth.image.pullPolicy }}
+          env:
+            - name: DB_HOST
+              value: "db"
+            - name: DB_USER
+              value: {{ .Values.auth.env.DB_USER | quote }}
+            - name: DB_PASSWORD
+              value: {{ .Values.auth.env.DB_PASSWORD | quote }}
+            - name: DB_NAME
+              value: {{ .Values.auth.env.DB_NAME | quote }}
+          ports:
+            - containerPort: 5001
+              name: http
+          resources:
+            {{- toYaml .Values.auth.resources | nindent 12 }}

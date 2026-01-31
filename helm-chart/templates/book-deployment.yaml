@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "library-app.fullname" . }}-book
+  labels:
+    {{- include "library-app.labels" . | nindent 4 }}
+    app.kubernetes.io/component: book
+spec:
+  replicas: {{ .Values.book.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "library-app.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: book
+  template:
+    metadata:
+      labels:
+        {{- include "library-app.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: book
+    spec:
+      containers:
+        - name: book
+          image: "{{ .Values.book.image.repository }}:{{ .Values.book.image.tag }}"
+          imagePullPolicy: {{ .Values.book.image.pullPolicy }}
+          env:
+            - name: DB_HOST
+              value: "db"
+            - name: DB_USER
+              value: {{ .Values.book.env.DB_USER | quote }}
+            - name: DB_PASSWORD
+              value: {{ .Values.book.env.DB_PASSWORD | quote }}
+            - name: DB_NAME
+              value: {{ .Values.book.env.DB_NAME | quote }}
+          ports:
+            - containerPort: 5002
+              name: http
+          resources:
+            {{- toYaml .Values.book.resources | nindent 12 }}

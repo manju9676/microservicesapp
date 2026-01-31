@@ -1,0 +1,131 @@
+# Default values for library-app Helm chart
+
+# Global settings
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+
+# Database settings
+database:
+  image:
+    repository: mysql/mysql-server
+    tag: "5.7"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 3306
+  env:
+    MYSQL_ROOT_PASSWORD: "root"
+    MYSQL_USER: "root"
+    MYSQL_DATABASE: "digital_library"
+  persistence:
+    enabled: true
+    size: 1Gi
+    storageClass: ""
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+
+# Main app settings
+app:
+  image:
+    repository: library-app
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 5000
+  env:
+    DB_USER: "root"
+    DB_PASSWORD: "root"
+    DB_NAME: "digital_library"
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "200m"
+
+# Auth service settings
+auth:
+  image:
+    repository: library-app-auth
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 5001
+  env:
+    DB_USER: "root"
+    DB_PASSWORD: "root"
+    DB_NAME: "digital_library"
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "200m"
+
+# Book service settings
+book:
+  image:
+    repository: library-app-book
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 5002
+  env:
+    DB_USER: "root"
+    DB_PASSWORD: "root"
+    DB_NAME: "digital_library"
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "200m"
+
+# Borrow service settings
+borrow:
+  image:
+    repository: library-app-borrow
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 5003
+  env:
+    DB_USER: "root"
+    DB_PASSWORD: "root"
+    DB_NAME: "digital_library"
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "200m"
+
+# Ingress settings
+ingress:
+  enabled: true
+  className: ""
+  annotations: {}
+  hosts:
+    - host: library-app.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []

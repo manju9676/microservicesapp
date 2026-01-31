@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "library-app.fullname" . }}-database
+  labels:
+    {{- include "library-app.labels" . | nindent 4 }}
+    app.kubernetes.io/component: database
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "library-app.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: database
+  template:
+    metadata:
+      labels:
+        {{- include "library-app.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: database
+    spec:
+      containers:
+        - name: mysql
+          image: "{{ .Values.database.image.repository }}:{{ .Values.database.image.tag }}"
+          imagePullPolicy: {{ .Values.database.image.pullPolicy }}
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              value: {{ .Values.database.env.MYSQL_ROOT_PASSWORD | quote }}
+            - name: MYSQL_USER
+              value: {{ .Values.database.env.MYSQL_USER | quote }}
+            - name: MYSQL_DATABASE
+              value: {{ .Values.database.env.MYSQL_DATABASE | quote }}
+          ports:
+            - containerPort: 3306
+              name: mysql
+          volumeMounts:
+            - name: mysql-data
+              mountPath: /var/lib/mysql
+            - name: init-db
+              mountPath: /docker-entrypoint-initdb.d
+          resources:
+            {{- toYaml .Values.database.resources | nindent 12 }}
+      volumes:
+        - name: init-db
+          configMap:
+            name: {{ include "library-app.fullname" . }}-database-init
+        {{- if .Values.database.persistence.enabled }}
+        - name: mysql-data
+          persistentVolumeClaim:
+            claimName: {{ include "library-app.fullname" . }}-database
+        {{- else }}
+        - name: mysql-data
+          emptyDir: {}
+        {{- end }}
